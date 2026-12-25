@@ -1,0 +1,22 @@
+{
+  "name": "cybernove-ctf",
+  "version": "1.0.0",
+  "description": "CyberNove CTF Platform - Think. Exploit. Capture. Conquer.",
+  "private": true,
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "dev": "concurrently -n \"SERVER,CLIENT\" -c \"cyan,magenta\" \"npm run dev:server\" \"npm run dev:client\"",
+    "build": "npm run build --prefix client && npm run build --prefix server",
+    "start": "npm run start --prefix server",
+    "build:render": "npm run build --prefix client && cd server && npx prisma generate && npx prisma db push && npm run build",
+    "seed": "npm run seed --prefix server"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

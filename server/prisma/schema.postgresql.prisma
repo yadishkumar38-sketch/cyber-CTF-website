@@ -1,0 +1,217 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                    String                    @id @default(cuid())
+  username              String                    @unique
+  fullName              String?
+  email                 String                    @unique
+  passwordHash          String
+  role                  String                    @default("PLAYER") // "PLAYER" | "ADMIN"
+  avatar                String                    @default("/avatars/cyber-1.svg")
+  bio                   String?                   @default("Cyber operative ready to conquer flags.")
+  isVerified            Boolean                   @default(true)
+  isActive              Boolean                   @default(true)
+  verificationToken     String?
+  resetPasswordToken    String?
+  resetPasswordExpires  DateTime?
+  teamId                String?
+  team                  Team?                     @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  registrations         CompetitionRegistration[]
+  solves                Solve[]
+  submissions           Submission[]
+  unlockedHints         UnlockedHint[]
+  auditLogs             AuditLog[]
+  userAchievements      UserAchievement[]
+  createdAt             DateTime                  @default(now())
+  updatedAt             DateTime                  @updatedAt
+}
+
+model Team {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  inviteCode  String   @unique
+  captainId   String
+  members     User[]
+  createdAt   DateTime @default(now())
+}
+
+model Competition {
+  id                     String                    @id @default(cuid())
+  title                  String
+  slug                   String                    @unique
+  description            String
+  rules                  String?
+  bannerUrl              String?
+  startTime              DateTime
+  endTime                DateTime
+  status                 String                    @default("UPCOMING") // "UPCOMING" | "ACTIVE" | "ENDED" | "ARCHIVED"
+  endedAt                DateTime?
+  isArchived             Boolean                   @default(false)
+  leaderboardVisible     Boolean                   @default(true)
+  showParticipantNames   Boolean                   @default(true)
+  liveLeaderboardEnabled Boolean                   @default(true)
+  isPublished            Boolean                   @default(true)
+  isPractice             Boolean                   @default(false)
+  registrations          CompetitionRegistration[]
+  challenges             Challenge[]
+  solves                 Solve[]
+  submissions            Submission[]
+  announcements          Announcement[]
+  createdAt              DateTime                  @default(now())
+  updatedAt              DateTime                  @updatedAt
+}
+
+model CompetitionRegistration {
+  id            String      @id @default(cuid())
+  competitionId String
+  competition   Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  registeredAt  DateTime    @default(now())
+
+  @@unique([competitionId, userId])
+}
+
+model Challenge {
+  id              String        @id @default(cuid())
+  title           String
+  slug            String        @unique
+  description     String
+  category        String        // Web Exploitation, Cryptography, Digital Forensics, Reverse Engineering, Binary Exploitation, OSINT, Steganography, Miscellaneous, Secure Coding
+  difficulty      String        // EASY, MEDIUM, HARD, INSANE
+  points          Int           @default(100)
+  initialPoints   Int           @default(100)
+  minPoints       Int           @default(50)
+  decay           Int           @default(10)
+  isDynamicScoring Boolean      @default(false)
+  flagHash        String        // SHA-256 hash or salted hash - never plaintext
+  flagSalt        String?       // Salt used for hash
+  flagFormat      String        @default("CNCTF{...}")
+  author          String        @default("CyberNove Core")
+  attachmentUrl   String?
+  attachmentName  String?
+  isPublished     Boolean       @default(true)
+  competitionId   String?
+  competition     Competition?  @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  hints           Hint[]
+  solves          Solve[]
+  submissions     Submission[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+}
+
+model Hint {
+  id            String         @id @default(cuid())
+  challengeId   String
+  challenge     Challenge      @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  content       String
+  penalty       Int            @default(0) // points deducted from reward
+  order         Int            @default(1)
+  unlockedHints UnlockedHint[]
+}
+
+model UnlockedHint {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hintId          String
+  hint            Hint     @relation(fields: [hintId], references: [id], onDelete: Cascade)
+  penaltyDeducted Int      @default(0)
+  unlockedAt      DateTime @default(now())
+
+  @@unique([userId, hintId])
+}
+
+model Submission {
+  id            String       @id @default(cuid())
+  userId        String
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challengeId   String
+  challenge     Challenge    @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  competitionId String?
+  competition   Competition? @relation(fields: [competitionId], references: [id], onDelete: SetNull)
+  submittedFlag String       // Masked in normal responses
+  isCorrect     Boolean
+  pointsAwarded Int          @default(0)
+  isFirstBlood  Boolean      @default(false)
+  ipAddress     String?
+  submittedAt   DateTime     @default(now())
+}
+
+model Solve {
+  id            String       @id @default(cuid())
+  userId        String
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  challengeId   String
+  challenge     Challenge    @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  competitionId String?
+  competition   Competition? @relation(fields: [competitionId], references: [id], onDelete: SetNull)
+  pointsAwarded Int
+  isFirstBlood  Boolean      @default(false)
+  solvedAt      DateTime     @default(now())
+
+  @@unique([userId, challengeId])
+}
+
+model Announcement {
+  id            String       @id @default(cuid())
+  title         String
+  content       String
+  priority      String       @default("INFO") // INFO, WARNING, URGENT
+  competitionId String?
+  competition   Competition? @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+  createdAt     DateTime     @default(now())
+}
+
+model Achievement {
+  id               String            @id @default(cuid())
+  code             String            @unique
+  title            String
+  description      String
+  icon             String
+  category         String?
+  pointsThreshold  Int?
+  userAchievements UserAchievement[]
+}
+
+model UserAchievement {
+  id            String      @id @default(cuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievementId String
+  achievement   Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+  awardedAt     DateTime    @default(now())
+
+  @@unique([userId, achievementId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  details   String?
+  ipAddress String?
+  createdAt DateTime @default(now())
+}
+
+model PlatformSetting {
+  id                     String   @id @default("default")
+  platformName           String   @default("CyberNove CTF")
+  tagline                String   @default("Think. Exploit. Capture. Conquer.")
+  flagPrefix             String   @default("CNCTF")
+  flagFormat             String   @default("CNCTF{...}")
+  registrationOpen       Boolean  @default(true)
+  competitionMode        Boolean  @default(false)
+  leaderboardVisible     Boolean  @default(true)
+  showParticipantNames   Boolean  @default(true)
+  liveLeaderboardEnabled Boolean  @default(true)
+  updatedAt              DateTime @updatedAt
+}
