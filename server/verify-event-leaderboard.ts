@@ -208,7 +208,8 @@ async function run() {
     // Check competition scoreboard API
     const sbEnded = await req(baseUrl, `/competitions/${activeSlug}/scoreboard`);
     assert(sbEnded.data.isEnded === true, 'Ended flag missing from scoreboard API');
-    assert(sbEnded.data.message === 'CTF Competition Has Ended', `Unexpected message: ${sbEnded.data.message}`);
+    assert(sbEnded.data.message === 'CTF COMPETITION HAS ENDED', `Unexpected message: ${sbEnded.data.message}`);
+    assert(sbEnded.data.subMessage === 'Thank you for participating!', `Unexpected subMessage: ${sbEnded.data.subMessage}`);
     assert(sbEnded.data.leaderboard.length === 0, 'Ended event scoreboard leaked entries');
     for (const p of players) {
       assert(!JSON.stringify(sbEnded.data).includes(p.username), `Ended scoreboard leaked username ${p.username}`);
@@ -217,7 +218,7 @@ async function run() {
 
     // Check /api/leaderboard?competitionId=...
     const lbEnded = await req(baseUrl, `/leaderboard?competitionId=${activeCompId}`);
-    assert(lbEnded.data.isEnded === true && lbEnded.data.message === 'CTF Competition Has Ended' && lbEnded.data.leaderboard.length === 0, 'Global leaderboard endpoint leaked ended event data');
+    assert(lbEnded.data.isEnded === true && lbEnded.data.message === 'CTF COMPETITION HAS ENDED' && lbEnded.data.subMessage === 'Thank you for participating!' && lbEnded.data.leaderboard.length === 0, 'Global leaderboard endpoint leaked ended event data');
 
     // Check /api/leaderboard global excludes ended event's solves
     const lbGlobal = await req(baseUrl, '/leaderboard');
@@ -279,7 +280,7 @@ async function run() {
     });
 
     const autoEndedSb = await req(baseUrl, `/competitions/${expiredComp.slug}/scoreboard`);
-    assert(autoEndedSb.data.isEnded === true && autoEndedSb.data.leaderboard.length === 0 && autoEndedSb.data.message === 'CTF Competition Has Ended', 'Auto-end check failed on scoreboard');
+    assert(autoEndedSb.data.isEnded === true && autoEndedSb.data.leaderboard.length === 0 && autoEndedSb.data.message === 'CTF COMPETITION HAS ENDED' && autoEndedSb.data.subMessage === 'Thank you for participating!', 'Auto-end check failed on scoreboard');
     const refreshedDbComp = await prisma.competition.findUnique({ where: { id: expiredComp.id } });
     assert(refreshedDbComp?.status === 'ENDED', `DB status did not persist as ENDED, got ${refreshedDbComp?.status}`);
     console.log('✓ Automatic end-time transition persisted as ENDED in database and hid participants');

@@ -259,15 +259,13 @@ export async function getCompetitionScoreboard(req: Request, res: Response): Pro
     if (ended) {
       res.status(200).json({
         success: true,
-        competitionId: competition.id,
-        competitionTitle: competition.title,
-        competitionSlug: competition.slug,
         status: 'ENDED',
         isEnded: true,
         leaderboardVisible: false,
         leaderboardHidden: true,
         liveLeaderboardEnabled: false,
-        message: 'CTF Competition Has Ended',
+        message: 'CTF COMPETITION HAS ENDED',
+        subMessage: 'Thank you for participating!',
         timezone: 'Asia/Kolkata',
         total: 0,
         leaderboard: []

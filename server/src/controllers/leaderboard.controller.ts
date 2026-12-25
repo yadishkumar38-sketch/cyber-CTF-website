@@ -42,7 +42,8 @@ export async function getGlobalLeaderboard(req: Request, res: Response): Promise
           leaderboardVisible: false,
           leaderboardHidden: true,
           liveLeaderboardEnabled: false,
-          message: 'CTF Competition Has Ended',
+          message: 'CTF COMPETITION HAS ENDED',
+          subMessage: 'Thank you for participating!',
           total: 0,
           page: 1,
           totalPages: 1,
@@ -125,6 +126,34 @@ export async function getGlobalLeaderboard(req: Request, res: Response): Promise
     const activeCompIds = activeComps
       .filter(c => !isCompetitionEnded(c))
       .map(c => c.id);
+
+    // If all competitions have ended (none active/upcoming), completely hide public leaderboard
+    if (activeCompIds.length === 0) {
+      const endedCount = await prisma.competition.count({
+        where: {
+          isPublished: true,
+          isPractice: false,
+          OR: [{ status: { in: ['ENDED', 'ARCHIVED'] } }, { isArchived: true }]
+        }
+      });
+      if (endedCount > 0) {
+        res.status(200).json({
+          success: true,
+          status: 'ENDED',
+          isEnded: true,
+          leaderboardVisible: false,
+          leaderboardHidden: true,
+          liveLeaderboardEnabled: false,
+          message: 'CTF COMPETITION HAS ENDED',
+          subMessage: 'Thank you for participating!',
+          total: 0,
+          page: 1,
+          totalPages: 1,
+          leaderboard: []
+        });
+        return;
+      }
+    }
 
     const users = await prisma.user.findMany({
       where: search

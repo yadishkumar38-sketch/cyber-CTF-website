@@ -250,57 +250,60 @@ export const PlayerDashboard: React.FC = () => {
       </div>
 
       {/* Live Event Leaderboard Section */}
-      <div className="p-4 sm:p-6 rounded-2xl bg-[#0B1120] border border-[#1E293B] space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <div className="text-[#00FF88] text-[11px] font-bold uppercase tracking-widest">
-              // LIVE STANDINGS
-            </div>
-            <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <Trophy className="w-4 h-4 text-[#00FF88]" />
-              <span>Event Leaderboard</span>
-              {lbLive && !lbEnded && !lbHidden && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#00FF88]/10 text-[#00FF88] text-[10px]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#00FF88] animate-pulse" /> LIVE
-                </span>
-              )}
-            </h3>
-          </div>
-
-          <div className="flex items-center gap-2 flex-wrap">
-            <select
-              value={selectedEventId}
-              onChange={(e) => {
-                setSelectedEventId(e.target.value);
-                fetchLeaderboard(e.target.value);
-              }}
-              className="bg-[#080D1A] border border-[#1E293B] focus:border-[#00FF88] rounded-xl px-3 py-1.5 text-xs text-white outline-none"
-            >
-              <option value="GLOBAL">Global Standings</option>
-              {(d.activeCompetitions || []).map((c: any) => (
-                <option key={c.id} value={c.id}>
-                  {c.title} {c.isRegistered ? '(Registered)' : ''}
-                </option>
-              ))}
-            </select>
-            <button
-              onClick={() => fetchLeaderboard(selectedEventId)}
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#080D1A] border border-[#1E293B] hover:border-[#00FF88]/50 text-xs text-slate-300"
-            >
-              <RefreshCw className="w-3.5 h-3.5" /> Refresh
-            </button>
-          </div>
+      {lbEnded ? (
+        <div className="p-10 sm:p-14 rounded-2xl bg-[#0B1120] border border-[#1E293B] text-center space-y-3">
+          <Lock className="w-10 h-10 text-[#00FF88] mx-auto opacity-80" />
+          <h3 className="text-xl sm:text-3xl font-extrabold text-white tracking-wide">
+            CTF COMPETITION HAS ENDED
+          </h3>
+          <p className="text-xs sm:text-sm text-slate-300 font-sans">
+            Thank you for participating!
+          </p>
         </div>
+      ) : (
+        <div className="p-4 sm:p-6 rounded-2xl bg-[#0B1120] border border-[#1E293B] space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div className="text-[#00FF88] text-[11px] font-bold uppercase tracking-widest">
+                // LIVE STANDINGS
+              </div>
+              <h3 className="text-base font-bold text-white flex items-center gap-2">
+                <Trophy className="w-4 h-4 text-[#00FF88]" />
+                <span>Event Leaderboard</span>
+                {lbLive && !lbHidden && (
+                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#00FF88]/10 text-[#00FF88] text-[10px]">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#00FF88] animate-pulse" /> LIVE
+                  </span>
+                )}
+              </h3>
+            </div>
 
-        {lbEnded ? (
-          <div className="py-12 rounded-xl bg-[#080D1A] border border-[#1E293B] text-center space-y-2">
-            <Lock className="w-8 h-8 text-slate-500 mx-auto" />
-            <div className="text-base font-bold text-white">CTF Competition Has Ended</div>
-            <p className="text-xs text-slate-400 font-sans">
-              Standings for this event are no longer displayed publicly.
-            </p>
+            <div className="flex items-center gap-2 flex-wrap">
+              <select
+                value={selectedEventId}
+                onChange={(e) => {
+                  setSelectedEventId(e.target.value);
+                  fetchLeaderboard(e.target.value);
+                }}
+                className="bg-[#080D1A] border border-[#1E293B] focus:border-[#00FF88] rounded-xl px-3 py-1.5 text-xs text-white outline-none"
+              >
+                <option value="GLOBAL">Global Standings</option>
+                {(d.activeCompetitions || []).map((c: any) => (
+                  <option key={c.id} value={c.id}>
+                    {c.title} {c.isRegistered ? '(Registered)' : ''}
+                  </option>
+                ))}
+              </select>
+              <button
+                onClick={() => fetchLeaderboard(selectedEventId)}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#080D1A] border border-[#1E293B] hover:border-[#00FF88]/50 text-xs text-slate-300"
+              >
+                <RefreshCw className="w-3.5 h-3.5" /> Refresh
+              </button>
+            </div>
           </div>
-        ) : lbHidden ? (
+
+          {lbHidden ? (
           <div className="py-12 rounded-xl bg-[#080D1A] border border-[#1E293B] text-center space-y-2">
             <EyeOff className="w-8 h-8 text-amber-400 mx-auto" />
             <div className="text-sm font-bold text-white">Leaderboard Hidden</div>
@@ -364,8 +367,9 @@ export const PlayerDashboard: React.FC = () => {
               </tbody>
             </table>
           </div>
-        )}
-      </div>
+          )}
+        </div>
+      )}
 
       {/* Activity Timeline Chart + Category Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">

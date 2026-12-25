@@ -121,40 +121,46 @@ export const LeaderboardPage: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <select
-            value={selectedEvent}
-            onChange={(e) => {
-              setSelectedEvent(e.target.value);
-              setPage(1);
-            }}
-            className="bg-[#0B1120] border border-[#1E293B] focus:border-[#00FF88] rounded-xl px-4 py-2.5 text-xs text-white outline-none"
-          >
-            <option value="GLOBAL">Global Standings</option>
-            {competitions.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.title} ({c.status})
-              </option>
-            ))}
-          </select>
+          {!isEnded && (
+            <>
+              <select
+                value={selectedEvent}
+                onChange={(e) => {
+                  setSelectedEvent(e.target.value);
+                  setPage(1);
+                }}
+                className="bg-[#0B1120] border border-[#1E293B] focus:border-[#00FF88] rounded-xl px-4 py-2.5 text-xs text-white outline-none"
+              >
+                <option value="GLOBAL">Global Standings</option>
+                {competitions.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.title} ({c.status})
+                  </option>
+                ))}
+              </select>
 
-          <div className="px-4 py-2.5 rounded-xl bg-[#0B1120] border border-[#1E293B] text-xs text-slate-300 flex items-center gap-2">
-            <span>Participants: <span className="text-[#00FF88] font-bold">{total}</span></span>
-            {liveEnabled && !isEnded && !leaderboardHidden && (
-              <span className="inline-flex items-center gap-1 text-[10px] text-[#00FF88]">
-                <span className="w-2 h-2 rounded-full bg-[#00FF88] animate-pulse" /> LIVE
-              </span>
-            )}
-          </div>
+              <div className="px-4 py-2.5 rounded-xl bg-[#0B1120] border border-[#1E293B] text-xs text-slate-300 flex items-center gap-2">
+                <span>Participants: <span className="text-[#00FF88] font-bold">{total}</span></span>
+                {liveEnabled && !leaderboardHidden && (
+                  <span className="inline-flex items-center gap-1 text-[10px] text-[#00FF88]">
+                    <span className="w-2 h-2 rounded-full bg-[#00FF88] animate-pulse" /> LIVE
+                  </span>
+                )}
+              </div>
+            </>
+          )}
         </div>
       </div>
 
       {/* Ended / Hidden States */}
       {isEnded ? (
-        <div className="p-16 rounded-2xl bg-[#0B1120] border border-[#1E293B] text-center space-y-3">
-          <Lock className="w-10 h-10 text-slate-500 mx-auto" />
-          <h2 className="text-2xl font-extrabold text-white">CTF Competition Has Ended</h2>
-          <p className="text-xs text-slate-400 font-sans max-w-md mx-auto">
-            Participant names, ranks, scores, and solves for ended events are no longer displayed publicly.
+        <div className="p-16 sm:p-20 rounded-3xl bg-[#0B1120] border border-[#1E293B] text-center space-y-4 shadow-2xl">
+          <Lock className="w-12 h-12 text-[#00FF88] mx-auto opacity-80" />
+          <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-wide">
+            CTF COMPETITION HAS ENDED
+          </h2>
+          <p className="text-sm sm:text-base text-slate-300 font-sans">
+            Thank you for participating!
           </p>
         </div>
       ) : leaderboardHidden ? (

@@ -186,6 +186,30 @@ export const CompetitionDetailPage: React.FC = () => {
 
   const eventEnded = isEnded || competition.isEnded || competition.status === 'ENDED';
 
+  if (eventEnded) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-24 font-mono">
+        <div className="p-12 sm:p-16 rounded-3xl bg-[#0B1120] border border-[#1E293B] text-center space-y-4 shadow-2xl">
+          <Lock className="w-12 h-12 text-[#00FF88] mx-auto opacity-80" />
+          <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-wide">
+            CTF COMPETITION HAS ENDED
+          </h1>
+          <p className="text-sm sm:text-base text-slate-300 font-sans">
+            Thank you for participating!
+          </p>
+          <div className="pt-4">
+            <Link
+              to="/competitions"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#080D1A] border border-[#1E293B] hover:border-[#00FF88]/50 text-xs text-slate-200 transition-colors"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" /> Back to Events
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 font-mono">
       {/* Back button */}
